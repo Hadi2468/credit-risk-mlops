@@ -40,8 +40,6 @@ A credit-risk model is only as good as the infrastructure around it. This projec
 
 ## 🔀 Architecture
 
-## 🔀 Architecture
-
 ```mermaid
 flowchart LR
     A[Synthetic loan data] --> B[PySpark feature snapshots]
