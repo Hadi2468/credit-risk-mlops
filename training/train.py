@@ -19,7 +19,8 @@ MODEL_NAME = "credit_risk"
 # PARAMS = {"n_estimators": 50, "max_depth": 2, "learning_rate": 0.01}     # Run 5
 # PARAMS = {"n_estimators": 30, "max_depth": 2, "learning_rate": 0.01}     # Run 6
 # PARAMS = {"n_estimators": 20, "max_depth": 2, "learning_rate": 0.01}     # Run 13
-PARAMS = {"n_estimators": 15, "max_depth": 2, "learning_rate": 0.001}     # Run 14
+# PARAMS = {"n_estimators": 15, "max_depth": 2, "learning_rate": 0.001}     # Run 14
+PARAMS = {"n_estimators": 10, "max_depth": 2, "learning_rate": 0.001}     # Run 15
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("credit_risk")
