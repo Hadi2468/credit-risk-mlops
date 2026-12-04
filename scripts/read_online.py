@@ -1,4 +1,3 @@
-# scripts/read_online.py
 import time
 
 from feast import FeatureStore
