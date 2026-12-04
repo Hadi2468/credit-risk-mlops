@@ -43,7 +43,7 @@ A credit-risk model is only as good as the infrastructure around it. This projec
 ## 🔀 Architecture
 
 ```mermaid
-flowchart TD
+flowchart LR
     A[Synthetic loan data] --> B[PySpark feature snapshots]
     B --> C[(Parquet<br/>Feast offline store)]
     C -->|point-in-time join| D[Training set]
