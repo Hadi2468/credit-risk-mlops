@@ -40,17 +40,17 @@ A credit-risk model is only as good as the infrastructure around it. This projec
 
 ## 🔀 Architecture
 
-```
-synthetic loan data
-        |
-PySpark feature snapshots
-        |
-parquet (Feast offline store) ----(point-in-time join)----> training set
-        |                                                        |
-  feast materialize                                     XGBoost + MLflow
-        |                                       (tracking, registry, promotion gate)
-        v                                                        |
-SQLite (Feast online store) --- features by user_id ---> FastAPI /predict <--- @champion
+## 🔀 Architecture
+
+```mermaid
+flowchart TD
+    A[Synthetic loan data] --> B[PySpark feature snapshots]
+    B --> C[(Parquet<br/>Feast offline store)]
+    C -->|point-in-time join| D[Training set]
+    D --> E[XGBoost + MLflow<br/>tracking, registry, promotion gate]
+    E -->|@champion| G[FastAPI /predict]
+    C -->|feast materialize| F[(SQLite<br/>Feast online store)]
+    F -->|features by user_id| G
 ```
 
 ---
