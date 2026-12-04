@@ -45,12 +45,12 @@ synthetic loan data
         |
 PySpark feature snapshots
         |
-Feast offline store ----(point-in-time join)----> training set
-        |                                              |
-  feast materialize                          XGBoost + MLflow
-        |                                    (tracking, registry, promotion gate)
-        v                                              |
-Feast online store (SQLite) <--- user_id --- FastAPI /predict <--- @champion
+parquet (Feast offline store) ----(point-in-time join)----> training set
+        |                                                        |
+  feast materialize                                     XGBoost + MLflow
+        |                                       (tracking, registry, promotion gate)
+        v                                                        |
+SQLite (Feast online store) --- features by user_id ---> FastAPI /predict <--- @champion
 ```
 
 ---
