@@ -46,3 +46,8 @@ jobs:
           pip install xgboost scikit-learn mlflow
           python scripts/build_training_set.py
           python training/train.py
+
+      - name: Run API tests
+        run: |
+          pip install pytest httpx
+          python -m pytest -v
