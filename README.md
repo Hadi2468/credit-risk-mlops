@@ -126,9 +126,6 @@ Every training run with its params and AUC, every registered version, and which 
 
 ## 🧪 Testing
 
-Every push to `main` runs the full pipeline on a clean GitHub runner:
-generate data → PySpark features → Feast apply + materialize → training set → train + promotion gate → API tests.
-
 ```bash
 python -m pytest -v
 ```
@@ -139,6 +136,9 @@ python -m pytest -v
 | `test_predict_known_user` | `200`, probability between 0 and 1, model version present |
 | `test_predict_unknown_user` | `404` |
 | `test_predict_invalid_user_id` | `422` |
+
+Every push to `main` runs the full pipeline on a clean GitHub runner:
+generate data → PySpark features → Feast apply + materialize → training set → train + promotion gate → API tests.
 
 ---
 
