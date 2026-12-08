@@ -40,3 +40,9 @@ jobs:
           pip install feast
           feast apply
           feast materialize 2026-01-01T00:00:00 2026-11-22T00:00:00
+
+      - name: Build training set and train the model
+        run: |
+          pip install xgboost scikit-learn mlflow
+          python scripts/build_training_set.py
+          python training/train.py
