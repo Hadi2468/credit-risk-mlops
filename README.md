@@ -6,6 +6,7 @@
 ![Feast](https://img.shields.io/badge/Feast-feature%20store-orange)
 ![MLflow](https://img.shields.io/badge/MLflow-tracking%20%26%20registry-0194E2)
 ![FastAPI](https://img.shields.io/badge/FastAPI-serving-009688)
+[![CI](https://github.com/Hadi2468/credit-risk-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/Hadi2468/credit-risk-mlops/actions/workflows/ci.yml)
 
 A credit-risk model is only as good as the infrastructure around it. This project builds that infrastructure:
 **one feature definition** shared by training and serving, **point-in-time correct** training data,
@@ -124,6 +125,9 @@ Every training run with its params and AUC, every registered version, and which 
 ---
 
 ## 🧪 Testing
+
+Every push to `main` runs the full pipeline on a clean GitHub runner:
+generate data → PySpark features → Feast apply + materialize → training set → train + promotion gate → API tests.
 
 ```bash
 python -m pytest -v
