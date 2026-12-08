@@ -1,4 +1,4 @@
-# training/train.py
+import os
 import mlflow
 import pandas as pd
 from mlflow import MlflowClient
@@ -19,10 +19,16 @@ MODEL_NAME = "credit_risk"
 # PARAMS = {"n_estimators": 50, "max_depth": 2, "learning_rate": 0.01}     # Run 5
 # PARAMS = {"n_estimators": 30, "max_depth": 2, "learning_rate": 0.01}     # Run 6
 # PARAMS = {"n_estimators": 20, "max_depth": 2, "learning_rate": 0.01}     # Run 13
-# PARAMS = {"n_estimators": 15, "max_depth": 2, "learning_rate": 0.001}    # Run 14
+# PARAMS = {"n_estimators": 15, "max_depth": 2, "learning_rate": 0.001}    # Run 14    Champion
 # PARAMS = {"n_estimators": 10, "max_depth": 2, "learning_rate": 0.001}    # Run 15
-# PARAMS = {"n_estimators": 8, "max_depth": 2, "learning_rate": 0.1}         # Run 16
-PARAMS = {"n_estimators": 8, "max_depth": 3, "learning_rate": 0.00001}     # Run 17
+# PARAMS = {"n_estimators": 8,  "max_depth": 2, "learning_rate": 0.1}      # Run 16
+# PARAMS = {"n_estimators": 8,  "max_depth": 3, "learning_rate": 0.00001}  # Run 17
+
+PARAMS = {
+    "n_estimators": int(os.environ.get("N_ESTIMATORS", 15)),
+    "max_depth": int(os.environ.get("MAX_DEPTH", 2)),
+    "learning_rate": 0.001,
+}
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("credit_risk")
@@ -71,3 +77,14 @@ if auc > champion_auc:
     print(f"PROMOTED: version {version} (auc {auc:.3f}) beats champion (auc {champion_auc:.3f})")
 else:
     print(f"KEPT: champion is still version {champion.version} (auc {champion_auc:.3f}); new version {version} has auc {auc:.3f}")
+
+
+# on GitHub Actions: show the result on the run page
+summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+if summary_file:
+    with open(summary_file, "a") as f:
+        f.write("## Training result\n\n")
+        f.write("| param | value |\n|---|---|\n")
+        for key, value in PARAMS.items():
+            f.write(f"| {key} | {value} |\n")
+        f.write(f"| **AUC** | **{auc:.3f}** |\n")

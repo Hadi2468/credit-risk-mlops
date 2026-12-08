@@ -1,0 +1,60 @@
+# .github/workflows/train.yml
+name: Train
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_depth:
+        description: "XGBoost max_depth"
+        default: "2"
+      n_estimators:
+        description: "XGBoost n_estimators"
+        default: "100"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install packages
+        run: pip install -r requirements-ci.txt
+
+      - name: Build data, features and feature store
+        run: |
+          python data/generate_data.py
+          python features/build_features.py
+          cd feature_repo
+          feast apply
+          feast materialize 2026-01-01T00:00:00 2026-11-22T00:00:00
+
+      - name: Build training set
+        run: python scripts/build_training_set.py
+
+      - name: Data checks
+        run: python -m pytest tests/test_data.py -v
+
+      - name: Train with the chosen params
+        env:
+          MAX_DEPTH: ${{ inputs.max_depth }}
+          N_ESTIMATORS: ${{ inputs.n_estimators }}
+        run: python training/train.py
+
+      - name: Save the model and MLflow history
+        uses: actions/upload-artifact@v5
+        with:
+          name: mlflow-run
+          path: |
+            mlflow.db
+            mlruns/
