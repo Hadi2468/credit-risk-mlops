@@ -1,4 +1,3 @@
-# .github/workflows/ci.yml
 name: CI
 
 on:
@@ -18,7 +17,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install packages
-        run: pip install "pandas<3" numpy pyarrow
+        run: pip install -r requirements-ci.txt
 
       - name: Generate the data
         run: python data/generate_data.py
@@ -31,23 +30,19 @@ jobs:
 
       - name: Build features with PySpark
         run: |
-          pip install pyspark
           python features/build_features.py
 
       - name: Feast apply and materialize
         working-directory: feature_repo
         run: |
-          pip install feast
           feast apply
           feast materialize 2026-01-01T00:00:00 2026-11-22T00:00:00
 
       - name: Build training set and train the model
         run: |
-          pip install xgboost scikit-learn mlflow
           python scripts/build_training_set.py
           python training/train.py
 
       - name: Run API tests
         run: |
-          pip install pytest httpx
           python -m pytest -v
