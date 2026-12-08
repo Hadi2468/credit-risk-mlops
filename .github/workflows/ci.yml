@@ -33,3 +33,10 @@ jobs:
         run: |
           pip install pyspark
           python features/build_features.py
+
+      - name: Feast apply and materialize
+        working-directory: feature_repo
+        run: |
+          pip install feast
+          feast apply
+          feast materialize 2026-01-01T00:00:00 2026-11-22T00:00:00
