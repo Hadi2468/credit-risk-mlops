@@ -1,8 +1,9 @@
-# app/main.py
-import mlflow
+import os
+
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from feast import FeatureStore
+import mlflow
 from mlflow import MlflowClient
 from pydantic import BaseModel, Field
 
@@ -13,9 +14,19 @@ FEATURES = [
 MODEL_NAME = "credit_risk"
 
 # load once, at startup
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-model = mlflow.xgboost.load_model(f"models:/{MODEL_NAME}@champion")
-model_version = MlflowClient().get_model_version_by_alias(MODEL_NAME, "champion").version
+MODEL_URI = os.environ.get("MODEL_URI")
+
+if MODEL_URI:
+    # Docker: load the exported folder
+    model = mlflow.xgboost.load_model(MODEL_URI)
+    with open(os.path.join(MODEL_URI, "VERSION.txt")) as f:
+        model_version = f.read().strip()
+else:
+    # laptop: load the champion from the MLflow registry
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    model = mlflow.xgboost.load_model(f"models:/{MODEL_NAME}@champion")
+    model_version = MlflowClient().get_model_version_by_alias(MODEL_NAME, "champion").version
+
 store = FeatureStore(repo_path="feature_repo")
 
 app = FastAPI(title="Credit Risk API")

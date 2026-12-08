@@ -1,5 +1,6 @@
 __pycache__/
 *.db
+models/
 mlruns/
 data/*
 !data/generate_data.py
