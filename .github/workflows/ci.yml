@@ -22,3 +22,14 @@ jobs:
 
       - name: Generate the data
         run: python data/generate_data.py
+
+      - name: Set up Java 17 (for PySpark)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build features with PySpark
+        run: |
+          pip install pyspark
+          python features/build_features.py
