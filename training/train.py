@@ -25,9 +25,9 @@ MODEL_NAME = "credit_risk"
 # PARAMS = {"n_estimators": 8,  "max_depth": 3, "learning_rate": 0.00001}  # Run 17
 
 PARAMS = {
-    "n_estimators": int(os.environ.get("N_ESTIMATORS", 15)),
-    "max_depth": int(os.environ.get("MAX_DEPTH", 2)),
-    "learning_rate": 0.001,
+    "n_estimators": int(os.environ.get("N_ESTIMATORS", 100)),
+    "max_depth": int(os.environ.get("MAX_DEPTH", 3)),
+    "learning_rate": 0.05,
 }
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
