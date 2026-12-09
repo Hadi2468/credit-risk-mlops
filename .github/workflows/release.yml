@@ -65,6 +65,8 @@ jobs:
         with:
           context: .
           push: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
             ghcr.io/hadi2468/credit-risk-mlops:${{ github.ref_name }}
             ghcr.io/hadi2468/credit-risk-mlops:latest
