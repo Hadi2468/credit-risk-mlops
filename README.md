@@ -142,6 +142,41 @@ generate data → PySpark features → Feast apply + materialize → training se
 
 ---
 
+---
+
+## 🔁 CI / CT / CD
+
+| Loop | Workflow | Trigger | Gates | Output |
+|---|---|---|---|---|
+| **CI** | `ci.yml` | every push to `main` | data checks, API tests | ✅ / ❌ |
+| **CT** | `train.yml` | "Run workflow" button (choose `max_depth`, `n_estimators`) | data checks, promotion gate | model + MLflow history as an artifact |
+| **CD** | `release.yml` | a version tag, e.g. `v1.0.1` | data checks, promotion gate, API tests | Docker image on GitHub Container Registry |
+
+Every workflow rebuilds the pipeline from scratch on a clean runner:
+
+```
+generate data → PySpark features → Feast apply + materialize → training set
+→ data checks (incl. leakage test) → train + promotion gate → API tests
+```
+
+### Data checks
+
+| Check | Catches |
+|---|---|
+| unique `payment_id` | the same file loaded twice |
+| `delay_days >= 0` | bad values |
+| every payment has a known user | broken joins |
+| 16,000 feature rows, no duplicate (user, date) | a broken PySpark job |
+| 14,000 online rows | an empty online store after materialize |
+| no training row saw payments after its application date | **data leakage**: a naive "latest snapshot" join leaked future payments into 70% of loans |
+
+### Run the released image
+
+```bash
+docker pull ghcr.io/hadi2468/credit-risk-mlops:v1.0.1
+docker run --rm -p 8000:8000 ghcr.io/hadi2468/credit-risk-mlops:v1.0.1
+```
+
 ## 🗂️ Project structure
 
 ```
@@ -180,10 +215,9 @@ Synthetic data, built to demonstrate MLOps infrastructure. Not a real credit mod
 ## 🛣️ Roadmap
 
 → Drift monitoring with Evidently (data and prediction drift on logged requests)
-→ Orchestrate the pipeline as Dagster assets
-→ Skew test in CI
-→ Faster model input (NumPy instead of pandas)
-→ Docker image
+→ Shared MLflow tracking server, so CT runs compare against the real champion
+→ Slimmer image (mlflow-skinny or XGBoost-only model loading)
+→ Docker layer cache in the release workflow
 
 ---
 
